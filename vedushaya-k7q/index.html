@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Угадай чей репост</title>
+<meta name="claude:search" content="Семейный квиз-презентация «Угадай чей репост»: на белых слайдах показываются скриншоты и видео из Instagram, а игроки угадывают, кто из семьи их репостнул, и отвечают со своих телефонов. Есть раунды, крупные номера вопросов, проверка ответов с конфетти и код для подсчёта очков. Похоже на Kahoot или PowerPoint party.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f0ff;--ink:#1d1630;--muted:#6f6787;--line:#e4def2;--violet:#6c2bff;--yellow:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Manrope,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:Unbounded,Manrope,-apple-system,Arial,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#f1eaff 0%,#fff 62%)}
+.top{display:flex;align-items:center;gap:16px;padding:16px 24px;min-height:72px}
+.qn{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,30px);background:var(--violet);color:#fff;border-radius:999px;padding:6px 22px}
+.qn:empty{display:none}
+.rname{font-weight:800;font-size:clamp(17px,1.8vw,22px)}
+.prog{margin-left:auto;color:var(--muted);font-size:18px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 24px}
+.stage>img,.stage>video{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 16px 50px #1d163030;background:#000}
+.card{text-align:center;max-width:1100px;animation:rise .5s ease}
+.card .kicker{font-family:Unbounded,sans-serif;font-weight:600;color:var(--violet);font-size:clamp(18px,2.4vw,30px)}
+.card h1{font-size:clamp(44px,8vw,112px);font-weight:800;margin:10px 0 18px}
+.card p{font-size:clamp(18px,2.2vw,28px);color:var(--muted);margin:0 auto;max-width:900px}
+.steps{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.steps div{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 22px;font-size:clamp(16px,1.7vw,21px);font-weight:700;max-width:300px;text-align:left}
+.steps b{display:block;font-family:Unbounded,sans-serif;color:var(--violet);font-size:26px}
+.people{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.people span{border-radius:999px;padding:6px 18px;font-weight:800;color:#120d1d;font-size:20px}
+.codebox{display:flex;gap:12px;justify-content:center;margin:26px 0}
+.codebox span{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(48px,8vw,104px);width:1.25em;height:1.4em;display:flex;align-items:center;justify-content:center;background:var(--yellow);border-radius:20px;color:#1a1200;box-shadow:0 10px 0 #e0b200}
+.audio{display:flex;flex-direction:column;align-items:center;gap:28px;cursor:pointer;user-select:none}
+.bars{display:flex;gap:10px;align-items:flex-end;height:160px}
+.bars i{display:block;width:22px;height:30px;border-radius:11px;background:var(--violet)}
+.audio.playing .bars i{animation:eq .9s ease-in-out infinite alternate}
+.bars i:nth-child(2n){animation-delay:-.4s!important}.bars i:nth-child(3n){animation-delay:-.7s!important}
+@keyframes eq{0%{height:20px}100%{height:160px}}
+.audio .hint{font-size:24px;color:var(--muted)}
+.reveal{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:#ffffffee;backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 40px #1d163025;border-radius:999px;padding:12px 14px 12px 30px;white-space:nowrap;z-index:5}
+.reveal.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.reveal .rl{font-size:30px;color:var(--muted);font-weight:700}
+.reveal .who{font-family:Unbounded,sans-serif;font-size:clamp(34px,5vw,62px);font-weight:800;color:#120d1d;padding:4px 30px;border-radius:999px}
+@keyframes pop{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes rise{0%{transform:translateY(20px);opacity:0}100%{transform:none;opacity:1}}
+.ctrl{display:flex;justify-content:center;gap:10px;padding:14px 20px 20px;flex-wrap:wrap}
+.btn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-size:17px;font-weight:700;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#1a1200}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.cf{position:fixed;top:-20px;width:10px;height:15px;z-index:50;pointer-events:none;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top"><span class="qn" id="qn"></span><span class="rname" id="rname"></span><span class="prog" id="prog"></span></header>
+  <main class="stage" id="stage"></main>
+  <nav class="ctrl">
+    <button class="btn" id="bPrev">◀ Назад</button>
+    <button class="btn" id="bPlay5">▶ 5 сек</button>
+    <button class="btn violet" id="bReveal">Показать ответ</button>
+    <button class="btn primary" id="bNext">Далее ▶</button>
+    <button class="btn" id="bFull" title="Во весь экран">⛶</button>
+  </nav>
+</div>
+<script>
+{
+const DATA={"players": [{"name": "Мадина", "color": "#ffd23f"}, {"name": "Динара", "color": "#ff6b9d"}, {"name": "Диас", "color": "#4cc9f0"}, {"name": "Жан", "color": "#80ed99"}, {"name": "Айрим", "color": "#c77dff"}], "questions": [{"src": "media/dias-08.mp4", "kind": "video", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-08.mp4", "kind": "video", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/madina-02.jpg", "kind": "image", "owner": 0, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-10.mp4", "kind": "video", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-02.jpg", "kind": "image", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-07.mp4", "kind": "video", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-02.jpg", "kind": "image", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-10.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-03.jpg", "kind": "image", "owner": 1, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-06.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-09.mp4", "kind": "video", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-01.jpg", "kind": "image", "owner": 1, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-01.jpg", "kind": "image", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-11.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-03.jpg", "kind": "image", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-04.mp4", "kind": "video", "owner": 1, "round": "Чей репост?", "audioOnly": false}, {"src": "media/madina-01.jpg", "kind": "image", "owner": 0, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-05.mp4", "kind": "video", "owner": 1, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-07.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/madina-03.jpg", "kind": "image", "owner": 0, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-07.mp4", "kind": "video", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-01.jpg", "kind": "image", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/madina-04.mp4", "kind": "video", "owner": 0, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-02.jpg", "kind": "image", "owner": 1, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-05.mp4", "kind": "video", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-09.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-05.jpg", "kind": "image", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-06.mp4", "kind": "video", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-08.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-02.jpg", "kind": "image", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-01.jpg", "kind": "image", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-06.mp4", "kind": "video", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-05.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-04.jpg", "kind": "image", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dias-04.mp4", "kind": "video", "owner": 2, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-04.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/airim-03.jpg", "kind": "image", "owner": 4, "round": "Чей репост?", "audioOnly": false}, {"src": "media/zhan-03.mp4", "kind": "video", "owner": 3, "round": "Чей репост?", "audioOnly": false}, {"src": "media/dinara-06.mp4", "kind": "video", "owner": 1, "round": "Чей репост?", "audioOnly": false}], "code": "ШМЕЛЬ", "ver": "4910dda2b1a8"};
+const P=DATA.players, Q=DATA.questions;
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(v===false||v==null) continue;
+    if(k==='class') e.className=v; else if(k==='style') e.style.cssText=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(c)); }
+  return e;
+}
+
+const steps=[{t:'intro'}];
+let last=null,rn=0;
+Q.forEach((q,i)=>{ if(q.round!==last){rn++;steps.push({t:'round',n:rn,round:q.round});last=q.round;} steps.push({t:'ask',i}); });
+steps.push({t:'lock'},{t:'checkintro'});
+Q.forEach((q,i)=>steps.push({t:'check',i}));
+steps.push({t:'code'});
+
+let si=0,curVideo=null,stopAt=null;
+const revealed=new Set();
+const KEY='rq-present-'+DATA.ver;
+try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.si<steps.length){si=s.si;(s.rev||[]).forEach(x=>revealed.add(x));} }catch(e){}
+function persist(){ try{localStorage.setItem(KEY,JSON.stringify({si,rev:[...revealed]}));}catch(e){} }
+
+function stopMedia(){ if(curVideo){curVideo.pause();curVideo=null;} stopAt=null; }
+function media(q){
+  if(q.kind==='image') return [el('img',{src:q.src,alt:''})];
+  const v=el('video',{src:q.src,playsinline:true,preload:'auto'});
+  curVideo=v;
+  v.addEventListener('timeupdate',()=>{ if(stopAt!=null&&v.currentTime>=stopAt){v.pause();stopAt=null;} });
+  v.addEventListener('ended',()=>{stopAt=null;});
+  if(!q.audioOnly){ v.controls=true; return [v]; }
+  v.style.display='none';
+  const box=el('div',{class:'audio',onclick:togglePlay},el('div',{class:'bars'},Array.from({length:7},()=>el('i'))),el('div',{class:'hint'},'Нажми, чтобы слушать'));
+  v.addEventListener('play',()=>{box.classList.add('playing');box.lastChild.textContent='Слушаем…';});
+  v.addEventListener('pause',()=>{box.classList.remove('playing');box.lastChild.textContent='Пауза: нажми, чтобы продолжить';});
+  return [box,v];
+}
+function card(kicker,title,text,...extra){ return el('div',{class:'card'},kicker&&el('div',{class:'kicker'},kicker),el('h1',{},title),text&&el('p',{},text),...extra); }
+
+function render(){
+  stopMedia();
+  const s=steps[si], st=$('#stage'); st.innerHTML='';
+  const isQ=s.t==='ask'||s.t==='check', q=isQ?Q[s.i]:null;
+  $('#qn').textContent=isQ?(s.t==='check'?'Ответ на вопрос ':'Вопрос ')+(s.i+1):'';
+  $('#rname').textContent=isQ?(s.t==='check'?'Проверка':q.round):'';
+  $('#prog').textContent=isQ?(s.i+1)+' из '+Q.length:'';
+  $('#bReveal').classList.toggle('hidden',s.t!=='check');
+  $('#bPlay5').classList.toggle('hidden',!(isQ&&q.kind==='video'));
+  $('#bPrev').disabled=si===0; $('#bNext').disabled=si===steps.length-1;
+
+  if(s.t==='intro'){
+    st.append(card('Семейный квиз','Угадай чей репост',null,
+      el('div',{class:'steps'},
+        el('div',{},el('b',{},'1'),'Откройте ссылку на телефоне'),
+        el('div',{},el('b',{},'2'),'Выберите своё имя'),
+        el('div',{},el('b',{},'3'),'На каждый вопрос жмите, чей это репост')),
+      el('div',{class:'people'},P.map(p=>el('span',{style:'background:'+p.color},p.name))),
+      el('p',{style:'margin-top:22px'},'Вопросов: '+Q.length)));
+  } else if(s.t==='round'){
+    st.append(card('Раунд '+s.n,s.round,null));
+  } else if(isQ){
+    st.append(...media(q));
+    if(s.t==='check'){ st.append(el('div',{class:'reveal hidden',id:'reveal'})); if(revealed.has(s.i)) showReveal(false); }
+  } else if(s.t==='lock'){
+    st.append(card('Это был последний вопрос','Жмите «Готово 🔒»','Проверьте, что ответили на все вопросы, и нажмите на телефоне «Готово». После этого ответы уже не поменять.'));
+  } else if(s.t==='checkintro'){
+    st.append(card('А теперь','Проверка ответов','Смотрим всё ещё раз и узнаём, чей это был репост'));
+  } else if(s.t==='code'){
+    st.append(card('Итоги','Введите код на телефоне',null,
+      el('div',{class:'codebox'},[...DATA.code].map(c=>el('span',{},c))),
+      el('p',{},'Телефон покажет ваш счёт. У кого больше всех — тот и победил 🏆')));
+    setTimeout(()=>confetti('#6c2bff',120),150);
+  }
+  persist();
+}
+function togglePlay(){ if(!curVideo) return; if(curVideo.paused){stopAt=null;curVideo.play().catch(()=>{});} else curVideo.pause(); }
+function play5(){ if(!curVideo) return; stopAt=curVideo.currentTime+5; curVideo.play().catch(()=>{}); }
+function reveal(){ const s=steps[si]; if(s.t!=='check'||revealed.has(s.i)) return; revealed.add(s.i); showReveal(true); persist(); }
+function showReveal(anim){
+  const s=steps[si], p=P[Q[s.i].owner], r=$('#reveal'); if(!r) return;
+  r.innerHTML=''; r.append(el('span',{class:'rl'},'Это'),el('span',{class:'who',style:'background:'+p.color},p.name));
+  r.className='reveal'+(anim?' pop':''); if(anim) confetti(p.color);
+}
+function go(d){ const n=si+d; if(n<0||n>=steps.length) return; si=n; render(); }
+function fullscreen(){
+  try{ const d=document.documentElement;
+    if(document.fullscreenElement) document.exitFullscreen();
+    else { const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d); if(r&&r.catch) r.catch(()=>{}); }
+  }catch(e){}
+}
+function confetti(color,n=70){
+  const cols=[color,'#ffd23f','#6c2bff',color,'#ff6b9d'];
+  for(let i=0;i<n;i++){
+    const d=el('i',{class:'cf',style:'left:'+(Math.random()*100)+'vw;background:'+cols[i%cols.length]+';animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+(Math.random()*.4)+'s'});
+    document.body.append(d); setTimeout(()=>d.remove(),4000);
+  }
+}
+$('#bPrev').onclick=()=>go(-1); $('#bNext').onclick=()=>go(1);
+$('#bReveal').onclick=reveal; $('#bPlay5').onclick=play5; $('#bFull').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select')) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+  else if(e.key==='Enter'){e.preventDefault();reveal();}
+  else if(e.key===' '){e.preventDefault();togglePlay();}
+  else if('sSыЫ'.includes(e.key)){play5();}
+  else if('fFаА'.includes(e.key)){fullscreen();}
+});
+render();
+}
+</script>
+</body>
+</html>

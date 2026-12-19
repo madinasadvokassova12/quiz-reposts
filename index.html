@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Угадай чей репост: ответы</title>
+<meta name="claude:search" content="Страница ответов для семейного квиза «Угадай чей репост»: игрок выбирает своё имя и на телефоне отмечает, чей репост показан на каждом слайде. В конце ответы блокируются, а по коду ведущего телефон показывает счёт и где игрок угадал. Похоже на пульт Kahoot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f0ff;--ink:#1d1630;--muted:#6f6787;--line:#e4def2;--violet:#6c2bff;--yellow:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Unbounded,Manrope,-apple-system,Arial,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:520px;margin:0 auto;padding:22px 18px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.hello{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:700}
+.link{background:none;border:0;color:var(--violet);font-weight:700;padding:8px 0;min-height:44px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.name{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px 10px;font-weight:800;font-size:20px;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+.name:active{transform:scale(.97)}
+.name i{width:14px;height:14px;border-radius:50%;flex:none}
+.name.on{border-color:transparent;color:#120d1d}
+.name.wide{grid-column:1/-1}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:13px;font-weight:800;padding:0}
+.dots button.done{background:var(--soft);border-color:#d7c8ff;color:var(--violet)}
+.dots button.cur{border-color:var(--violet);background:var(--violet);color:#fff}
+.q{background:var(--soft);border-radius:26px;padding:22px 18px;text-align:center}
+.q .k{font-weight:800;color:var(--violet)}
+.q h1{font-size:46px;margin:4px 0 6px}
+.q .r{color:var(--muted);font-weight:700}
+.nav{display:flex;justify-content:space-between;gap:10px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:800;min-height:48px}
+.btn:disabled{opacity:.35}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#1a1200;font-size:19px;padding:16px}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.full{width:100%}
+.btn:focus-visible,.name:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.modal{position:fixed;inset:0;background:#1d163066;display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
+.sheet{background:#fff;border-radius:24px;padding:22px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px}
+.code{width:100%;font-family:Unbounded,sans-serif;font-size:30px;text-align:center;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--line);border-radius:16px;padding:14px;outline:none}
+.err{color:#c0392b;font-weight:700;text-align:center;min-height:1.4em}
+.score{font-family:Unbounded,sans-serif;font-weight:800;font-size:76px;line-height:1;color:var(--violet)}
+.list{display:flex;flex-direction:column;gap:6px}
+.list div{display:flex;justify-content:space-between;background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:700}
+.lock{font-size:64px;line-height:1}
+.cf{position:fixed;top:-20px;width:9px;height:13px;z-index:50;pointer-events:none;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const DATA={"players": [{"name": "Мадина", "color": "#ffd23f"}, {"name": "Динара", "color": "#ff6b9d"}, {"name": "Диас", "color": "#4cc9f0"}, {"name": "Жан", "color": "#80ed99"}, {"name": "Айрим", "color": "#c77dff"}], "n": 39, "rounds": ["Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?"], "keys": ["f4316a207d03", "9bc7d192516d", "289173288000", "a6005ac6f88a", "75b3c9e7cbd9", "7092ac94f71a", "2a25c1f94c03", "4b7b6a95480c", "9c20bab11a56", "d06380aa856e", "e58ff15cbd85", "b3342338c858", "086926ce50fc", "286f7d6a0734", "91c0ab1b86aa", "c8f697b935d5", "40ba96fab907", "33f7f4e2960b", "be9507f7464c", "2cfffadc8e77", "089cf610f119", "bb8067a1f01b", "a818c854a522", "6dc6450b8f8c", "9d4c24871636", "fbc32335bda3", "fa3dedc72fec", "54ab06813cc6", "bf9d251bfc21", "a54766c49b9a", "e5d280b0ed8c", "dacb5ddf76b1", "b487ca6a3d47", "e27564634efd", "ebfae07a2b06", "b28453a56c1a", "13202a6320c9", "25f39bacc8cc", "a1111190b9c9"], "check": "62ecd965ad40", "ver": "4910dda2b1a8"};
+const P=DATA.players, N=DATA.n;
+const KEY='rq-phone-'+DATA.ver;
+const app=document.getElementById('app');
+function el(tag,attrs={},...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(v===false||v==null) continue;
+    if(k==='class') e.className=v; else if(k==='style') e.style.cssText=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(c)); }
+  return e;
+}
+let state={me:null,ans:Array(N).fill(null),cur:0,locked:false,result:null,ask:false};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+async function sha(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12); }
+const norm=s=>s.trim().toUpperCase().replace(/Ё/g,'Е').replace(/\s+/g,'');
+
+function render(){
+  save(); app.innerHTML='';
+  if(state.me==null) return renderWho();
+  if(state.result) return renderResult();
+  if(state.locked) return renderLocked();
+  renderQuestion();
+}
+function renderWho(){
+  app.append(el('h1',{style:'font-size:34px;margin-top:20px'},'Кто ты?'),
+    el('p',{class:'muted',style:'margin:0'},'Выбери своё имя, и начнём'),
+    el('div',{class:'names'},P.map((p,i)=>el('button',{class:'name'+(i===P.length-1&&P.length%2?' wide':''),onclick:()=>{state.me=i;render();}},el('i',{style:'background:'+p.color}),p.name))));
+}
+function renderQuestion(){
+  const i=state.cur, answered=state.ans.filter(a=>a!=null).length;
+  app.append(
+    el('div',{class:'hello'},el('span',{},'Играет: '+P[state.me].name),el('button',{class:'link',onclick:()=>{if(!state.ans.some(a=>a!=null)){state.me=null;render();}}},answered?'':'не я')),
+    el('div',{class:'dots'},state.ans.map((a,k)=>el('button',{class:(k===i?'cur':a!=null?'done':''),onclick:()=>{state.cur=k;render();},'aria-label':'Вопрос '+(k+1)},String(k+1)))),
+    el('div',{class:'q'},el('div',{class:'k'},'Вопрос'),el('h1',{},String(i+1)),el('div',{class:'r'},DATA.rounds[i]||'Чей репост?')),
+    el('div',{class:'names'},P.map((p,k)=>el('button',{
+      class:'name'+(state.ans[i]===k?' on':'')+(k===P.length-1&&P.length%2?' wide':''),
+      style:state.ans[i]===k?'background:'+p.color:'',
+      onclick:()=>{state.ans[i]=k; if(i<N-1){render(); setTimeout(()=>{if(state.cur===i&&!state.locked){state.cur=i+1;render();}},350);} else render();}
+    },el('i',{style:'background:'+p.color}),p.name))),
+    el('div',{class:'nav'},
+      el('button',{class:'btn',disabled:i===0,onclick:()=>{state.cur--;render();}},'◀ Назад'),
+      el('button',{class:'btn',disabled:i===N-1,onclick:()=>{state.cur++;render();}},'Далее ▶')),
+    el('button',{class:'btn primary full',onclick:()=>{state.ask=true;render();}},'Готово 🔒  ('+answered+' из '+N+')')
+  );
+  if(state.ask){
+    const left=N-answered;
+    app.append(el('div',{class:'modal',onclick:e=>{if(e.target.classList.contains('modal')){state.ask=false;render();}}},
+      el('div',{class:'sheet'},
+        el('h2',{style:'font-size:24px'},left?'Ещё '+left+' без ответа':'Все ответы на месте'),
+        el('p',{class:'muted',style:'margin:0'},'После этого ответы уже нельзя будет поменять. Жми, когда ведущий скажет.'),
+        el('button',{class:'btn violet full',onclick:()=>{state.locked=true;state.ask=false;render();}},'Заблокировать ответы'),
+        el('button',{class:'btn full',onclick:()=>{state.ask=false;render();}},'Ещё подумаю'))));
+  }
+}
+function renderLocked(){
+  const inp=el('input',{class:'code',id:'code',autocomplete:'off',autocapitalize:'characters',placeholder:'КОД'});
+  const err=el('div',{class:'err'});
+  const go=async()=>{
+    const c=norm(inp.value); if(!c) return;
+    if(await sha(c+'|check')!==DATA.check){ err.textContent='Не тот код, проверь ещё раз'; return; }
+    const res=[]; for(let i=0;i<N;i++) res.push(state.ans[i]!=null && await sha(c+'|'+i+'|'+state.ans[i])===DATA.keys[i]);
+    state.result=res; render(); confetti(P[state.me].color,120);
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  app.append(
+    el('div',{class:'center',style:'margin-top:24px'},el('div',{class:'lock'},'🔒'),el('h1',{style:'font-size:30px;margin-top:12px'},'Ответы сохранены'),
+      el('p',{class:'muted'},P[state.me].name+', теперь смотрим проверку на экране. В конце ведущий покажет код: введи его сюда и узнаешь свой счёт.')),
+    inp, err, el('button',{class:'btn primary full',onclick:go},'Узнать счёт'));
+}
+function renderResult(){
+  const ok=state.result.filter(Boolean).length;
+  app.append(
+    el('div',{class:'center',style:'margin-top:18px'},el('div',{class:'muted',style:'font-weight:800'},P[state.me].name+', твой счёт'),
+      el('div',{class:'score'},ok+' из '+N),
+      el('p',{class:'muted'},'Покажи телефон остальным 🏆')),
+    el('div',{class:'list'},state.result.map((r,i)=>el('div',{},el('span',{},'Вопрос '+(i+1)+': '+(state.ans[i]!=null?P[state.ans[i]].name:'нет ответа')),el('span',{},r?'✅':'❌')))));
+}
+function confetti(color,n=70){
+  const cols=[color,'#ffd23f','#6c2bff',color,'#ff6b9d'];
+  for(let i=0;i<n;i++){
+    const d=el('i',{class:'cf',style:'left:'+(Math.random()*100)+'vw;background:'+cols[i%cols.length]+';animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+(Math.random()*.4)+'s'});
+    document.body.append(d); setTimeout(()=>d.remove(),4000);
+  }
+}
+function start(saved){
+  try{ const s=saved&&saved.ans?saved:JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.ans)&&s.ans.length===N) state=Object.assign(state,s,{ask:false}); }catch(e){}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>state);
+if(window.claude?.hot?.ready) window.claude.hot.ready(d=>start(d)); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
