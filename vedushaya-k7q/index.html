@@ -71,6 +71,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="btn violet" id="bReveal">Показать ответ</button>
     <button class="btn primary" id="bNext">Далее ▶</button>
     <button class="btn" id="bFull" title="Во весь экран">⛶</button>
+    <button class="btn" id="bHome" title="В начало">↺</button>
   </nav>
 </div>
 <script>
@@ -180,6 +181,7 @@ function confetti(color,n=70){
 }
 $('#bPrev').onclick=()=>go(-1); $('#bNext').onclick=()=>go(1);
 $('#bReveal').onclick=reveal; $('#bPlay5').onclick=play5; $('#bFull').onclick=fullscreen;
+$('#bHome').onclick=()=>{ si=0; revealed.clear(); render(); };
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea,select')) return;
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}

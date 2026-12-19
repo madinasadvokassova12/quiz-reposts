@@ -128,7 +128,16 @@ function renderLocked(){
   app.append(
     el('div',{class:'center',style:'margin-top:24px'},el('div',{class:'lock'},'🔒'),el('h1',{style:'font-size:30px;margin-top:12px'},'Ответы сохранены'),
       el('p',{class:'muted'},P[state.me].name+', теперь смотрим проверку на экране. В конце ведущий покажет код: введи его сюда и узнаешь свой счёт.')),
-    inp, err, el('button',{class:'btn primary full',onclick:go},'Узнать счёт'));
+    inp, err, el('button',{class:'btn primary full',onclick:go},'Узнать счёт'),
+    el('button',{class:'link',style:'align-self:center',onclick:()=>{state.reset=true;render();}},'Начать заново'));
+  if(state.reset){
+    app.append(el('div',{class:'modal',onclick:e=>{if(e.target.classList.contains('modal')){state.reset=false;render();}}},
+      el('div',{class:'sheet'},
+        el('h2',{style:'font-size:24px'},'Стереть все ответы?'),
+        el('p',{class:'muted',style:'margin:0'},'Игра начнётся с начала: снова выберешь имя и ответишь на все вопросы.'),
+        el('button',{class:'btn violet full',onclick:resetAll},'Да, начать заново'),
+        el('button',{class:'btn full',onclick:()=>{state.reset=false;render();}},'Отмена'))));
+  }
 }
 function renderResult(){
   const ok=state.result.filter(Boolean).length;
@@ -136,8 +145,10 @@ function renderResult(){
     el('div',{class:'center',style:'margin-top:18px'},el('div',{class:'muted',style:'font-weight:800'},P[state.me].name+', твой счёт'),
       el('div',{class:'score'},ok+' из '+N),
       el('p',{class:'muted'},'Покажи телефон остальным 🏆')),
-    el('div',{class:'list'},state.result.map((r,i)=>el('div',{},el('span',{},'Вопрос '+(i+1)+': '+(state.ans[i]!=null?P[state.ans[i]].name:'нет ответа')),el('span',{},r?'✅':'❌')))));
+    el('div',{class:'list'},state.result.map((r,i)=>el('div',{},el('span',{},'Вопрос '+(i+1)+': '+(state.ans[i]!=null?P[state.ans[i]].name:'нет ответа')),el('span',{},r?'✅':'❌')))),
+    el('button',{class:'btn full',onclick:resetAll},'↺ Пройти заново'));
 }
+function resetAll(){ state={me:null,ans:Array(N).fill(null),cur:0,locked:false,result:null,ask:false,reset:false}; render(); scrollTo(0,0); }
 function confetti(color,n=70){
   const cols=[color,'#ffd23f','#6c2bff',color,'#ff6b9d'];
   for(let i=0;i<n;i++){
@@ -146,7 +157,7 @@ function confetti(color,n=70){
   }
 }
 function start(saved){
-  try{ const s=saved&&saved.ans?saved:JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.ans)&&s.ans.length===N) state=Object.assign(state,s,{ask:false}); }catch(e){}
+  try{ const s=saved&&saved.ans?saved:JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.ans)&&s.ans.length===N) state=Object.assign(state,s,{ask:false,reset:false}); }catch(e){}
   render();
 }
 window.claude?.hot?.snapshot?.(()=>state);
