@@ -57,7 +57,8 @@ button{cursor:pointer}
 <body>
 <div id="app"></div>
 <script>
-{
+(function(){
+'use strict';
 const DATA={"players": [{"name": "Мадина", "color": "#ffd23f"}, {"name": "Динара", "color": "#ff6b9d"}, {"name": "Диас", "color": "#4cc9f0"}, {"name": "Жан", "color": "#80ed99"}, {"name": "Айрим", "color": "#c77dff"}], "n": 39, "rounds": ["Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?", "Чей репост?"], "keys": ["f4316a207d03", "9bc7d192516d", "289173288000", "a6005ac6f88a", "75b3c9e7cbd9", "7092ac94f71a", "2a25c1f94c03", "4b7b6a95480c", "9c20bab11a56", "d06380aa856e", "e58ff15cbd85", "b3342338c858", "086926ce50fc", "286f7d6a0734", "91c0ab1b86aa", "c8f697b935d5", "40ba96fab907", "33f7f4e2960b", "be9507f7464c", "2cfffadc8e77", "089cf610f119", "bb8067a1f01b", "a818c854a522", "6dc6450b8f8c", "9d4c24871636", "fbc32335bda3", "fa3dedc72fec", "54ab06813cc6", "bf9d251bfc21", "a54766c49b9a", "e5d280b0ed8c", "dacb5ddf76b1", "b487ca6a3d47", "e27564634efd", "ebfae07a2b06", "b28453a56c1a", "13202a6320c9", "25f39bacc8cc", "a1111190b9c9"], "check": "62ecd965ad40", "ver": "4910dda2b1a8"};
 const P=DATA.players, N=DATA.n;
 const KEY='rq-phone-'+DATA.ver;
@@ -162,7 +163,7 @@ function start(saved){
 }
 window.claude?.hot?.snapshot?.(()=>state);
 if(window.claude?.hot?.ready) window.claude.hot.ready(d=>start(d)); else start(window.claude?.hot?.data);
-}
+})();
 </script>
 </body>
 </html>
